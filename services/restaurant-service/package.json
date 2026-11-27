@@ -1,0 +1,36 @@
+{
+  "name": "@easyeats/restaurant-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:api": "bun run entrypoint.ts --program=api",
+    "start:grpc": "bun run entrypoint.ts --program=grpc",
+    "dev:api": "bun --watch run entrypoint.ts --program=api",
+    "dev:grpc": "bun --watch run entrypoint.ts --program=grpc",
+    "migrate:up": "bun run db/migrate.ts up",
+    "migrate:down": "bun run db/migrate.ts down",
+    "migrate:status": "bun run db/migrate.ts status",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
+    "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.3.0",
+    "@connectrpc/connect-node": "^2.3.0",
+    "@easyeats/contracts": "workspace:*",
+    "@easyeats/kit": "workspace:*",
+    "@opentelemetry/api": "^1.10.0",
+    "drizzle-orm": "^0.45.4",
+    "elysia": "^1.4.32",
+    "pg": "^8.23.1",
+    "redis": "^6.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "dbmate": "^2.38.2",
+    "typescript": "^5.9.3"
+  }
+}

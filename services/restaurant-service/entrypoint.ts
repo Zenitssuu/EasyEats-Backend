@@ -1,0 +1,45 @@
+import { parseArgs } from 'node:util';
+import { init as initApi } from './src/cmd/api/index';
+import { loadConfig } from './src/cmd/config/load';
+import { init as initGrpc } from './src/cmd/grpc/index';
+
+const usage = `usage: bun run entrypoint.ts --program=api|grpc [--config=config.yaml]
+  --program=api    start the HTTP API
+  --program=grpc   start the ConnectRPC server
+  --config=<file>  YAML config file (default: config.yaml)`;
+
+const main = async (): Promise<void> => {
+  const { values } = parseArgs({
+    args: Bun.argv.slice(2),
+    options: {
+      program: { type: 'string' },
+      config: { type: 'string' },
+      help: { type: 'boolean', short: 'h' },
+    },
+    strict: true,
+  });
+
+  if (values.help) {
+    console.info(usage);
+    return;
+  }
+
+  const config = await loadConfig(values.config ?? 'config.yaml');
+
+  switch (values.program) {
+    case 'api':
+      await initApi({ config });
+      return;
+    case 'grpc':
+      await initGrpc({ config });
+      return;
+    default:
+      console.error(usage);
+      process.exit(1);
+  }
+};
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
