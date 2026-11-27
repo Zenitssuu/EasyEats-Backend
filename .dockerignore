@@ -1,0 +1,12 @@
+legacy-monolith
+node_modules
+.git
+infra/local/data
+**/.env*
+!.env.example
+*.md
+.github
+infra/terraform
+**/.DS_Store
+coverage
+dist

@@ -1,0 +1,33 @@
+# Production/ECS config: no LocalStack endpoints; secrets via ${ENV} interpolation.
+service:
+  name: restaurant-service
+  port: 3002
+
+grpc:
+  port: 50052
+
+logLevel: info
+
+database:
+  url: ${RESTAURANT_DATABASE_URL}
+
+redis:
+  url: ${RESTAURANT_REDIS_URL}
+
+auth:
+  jwksUrl: ${AUTH_JWKS_URL}
+  issuer: ${AUTH_ISSUER}
+  audience: ${AUTH_AUDIENCE}
+
+s3:
+  region: ${AWS_REGION}
+  bucket: ${MEDIA_BUCKET}
+  publicBaseUrl: ${MEDIA_PUBLIC_BASE_URL}
+
+pricing:
+  taxBps: 500
+  avgSpeedKmh: 25
+
+cache:
+  menuTtlSeconds: 300
+  searchTtlSeconds: 60

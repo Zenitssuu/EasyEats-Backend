@@ -1,0 +1,36 @@
+# Production/ECS config: no LocalStack endpoints; secrets via ${ENV} interpolation.
+# restaurantRpc.url uses ECS Service Connect DNS (namespace easyeats.internal).
+service:
+  name: order-service
+  port: 3003
+
+logLevel: info
+
+database:
+  url: ${ORDER_DATABASE_URL}
+
+auth:
+  jwksUrl: ${AUTH_JWKS_URL}
+  issuer: ${AUTH_ISSUER}
+  audience: ${AUTH_AUDIENCE}
+
+sns:
+  region: ${AWS_REGION}
+  accountId: ${AWS_ACCOUNT_ID}
+
+sqs:
+  region: ${AWS_REGION}
+  paymentEventsQueueUrl: ${ORDER_PAYMENT_EVENTS_QUEUE_URL}
+
+restaurantRpc:
+  url: ${RESTAURANT_RPC_URL}
+
+expiry:
+  ttlMinutes: 30
+  intervalSeconds: 60
+
+outbox:
+  batchSize: 50
+  leaseSeconds: 30
+  maxAttempts: 10
+  idleMs: 1000
