@@ -25,7 +25,9 @@ export const UserRegisteredV1 = z.object({
 
 export const OrderPlacedV1 = z.object({
   orderId: z.uuid(),
-  customerId: z.uuid(),
+  customerId: z.string().min(1),
+  customerEmail: z.email(),
+  customerName: z.string(),
   restaurantId: z.uuid(),
   currency: z.literal('INR'),
   totalPaise: Paise,
@@ -33,16 +35,20 @@ export const OrderPlacedV1 = z.object({
 
 export const OrderConfirmedV1 = z.object({
   orderId: z.uuid(),
-  customerId: z.uuid(),
+  customerId: z.string().min(1),
+  customerEmail: z.email(),
+  customerName: z.string(),
   restaurantId: z.uuid(),
   totalPaise: Paise,
 });
 
 export const OrderStatusChangedV1 = z.object({
   orderId: z.uuid(),
-  customerId: z.uuid(),
+  customerId: z.string().min(1),
+  customerEmail: z.email(),
+  customerName: z.string(),
   restaurantId: z.uuid(),
-  status: z.enum(['ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'REJECTED']),
+  status: z.enum(['ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'REJECTED', 'CANCELLED']),
 });
 
 export const OrderRefundRequestedV1 = z.object({
