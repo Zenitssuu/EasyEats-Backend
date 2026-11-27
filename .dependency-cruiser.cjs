@@ -10,7 +10,7 @@ module.exports = {
       comment: 'core/domains may import only itself and zod',
       severity: 'error',
       from: { path: `${SVC}/core/domains` },
-      to: { pathNot: [`${SVC}/core/domains`, '^node_modules/zod(/|$)'] },
+      to: { pathNot: [`${SVC}/core/domains`, '(^|/)node_modules/zod(/|$)'] },
     },
     {
       name: 'inbound-ports-only-domains',
