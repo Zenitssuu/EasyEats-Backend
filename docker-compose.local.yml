@@ -1,0 +1,66 @@
+# Local development infrastructure. Mirrors the AWS topology so services run the same code paths locally:
+#   Postgres 16 + PostGIS  -> RDS PostgreSQL (one logical database per service)
+#   Redis                  -> ElastiCache
+#   LocalStack (SNS/SQS/S3/SES) -> AWS managed messaging, media storage, email
+#   Mailpit                -> local SMTP sink (SMTP adapter of notification-service)
+#   Jaeger                 -> AWS X-Ray / Grafana Tempo (OTLP endpoint)
+name: easyeats-local
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: easyeats
+      POSTGRES_PASSWORD: easyeats
+      POSTGRES_DB: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - ./infra/local/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./infra/local/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U easyeats -d postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  localstack:
+    image: localstack/localstack:3.8.1
+    environment:
+      SERVICES: sns,sqs,s3,ses
+      AWS_DEFAULT_REGION: ap-south-1
+      EAGER_SERVICE_LOADING: '1'
+    ports:
+      - '4566:4566'
+    volumes:
+      - ./infra/local/localstack:/etc/localstack/init/ready.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -sf http://localhost:4566/_localstack/health | grep -q "\"sqs\": \"available\""']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - '1025:1025' # SMTP
+      - '8025:8025' # Web UI
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    environment:
+      COLLECTOR_OTLP_ENABLED: 'true'
+    ports:
+      - '16686:16686' # UI
+      - '4317:4317' # OTLP gRPC
+      - '4318:4318' # OTLP HTTP

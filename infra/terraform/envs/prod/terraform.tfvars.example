@@ -1,0 +1,24 @@
+aws_region         = "ap-south-1"
+name_prefix        = "easyeats-prod"
+image_tag          = "latest"
+certificate_arn    = "" # set to an ACM ARN for HTTPS
+frontend_origin    = "https://app.example.com"
+ses_identity       = "noreply@example.com"
+media_bucket_name  = "easyeats-prod-media-CHANGE-ME"
+enable_cloudfront  = false
+enable_nat         = true
+single_nat_gateway = true
+enable_vpc_endpoints = true
+multi_az           = false
+use_arm64          = true
+
+auth_jwks_url  = "https://YOUR_TENANT.auth0.com/.well-known/jwks.json"
+auth_issuer    = "https://YOUR_TENANT.auth0.com/"
+auth_audience  = "easyeats-api"
+
+checkout_success_url = "https://app.example.com/checkout/success?session_id={CHECKOUT_SESSION_ID}"
+checkout_cancel_url  = "https://app.example.com/checkout/cancel"
+
+# Fill via TF_VAR_stripe_secret_key / TF_VAR_stripe_webhook_secret or a secret tfvars file (gitignored).
+stripe_secret_key     = "sk_live_xxx"
+stripe_webhook_secret = "whsec_xxx"

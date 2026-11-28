@@ -1,0 +1,22 @@
+import { startExpiryLoop } from '../../adapters/primary/expiry';
+import type { Config } from '../config/schema';
+import { createInfrastructureContainer } from '../containers/infrastructure.container';
+import { createRepositoryContainer } from '../containers/repository.container';
+import { createServiceContainer } from '../containers/service.container';
+
+export const createExpiryContainer = (config: Config) => {
+  const infra = createInfrastructureContainer(config);
+  const repos = createRepositoryContainer({ config, infra });
+  const services = createServiceContainer({ config, infra, repos });
+
+  return {
+    start: (signal: AbortSignal) =>
+      startExpiryLoop({
+        expiry: services.getExpiryService(),
+        logger: infra.getLogger(),
+        signal,
+        intervalSeconds: config.expiry.intervalSeconds,
+      }),
+    shutdown: infra.shutdown,
+  };
+};

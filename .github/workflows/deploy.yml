@@ -1,0 +1,75 @@
+name: deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      services:
+        description: 'Comma-separated service list (default: all)'
+        required: false
+        default: 'user-service,restaurant-service,order-service,payment-service,notification-service'
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - user-service
+          - restaurant-service
+          - order-service
+          - payment-service
+          - notification-service
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve service filter
+        id: filter
+        run: |
+          set -euo pipefail
+          WANTED="${{ github.event.inputs.services || 'user-service,restaurant-service,order-service,payment-service,notification-service' }}"
+          if echo ",${WANTED}," | grep -q ",${{ matrix.service }},"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure AWS credentials (OIDC)
+        if: steps.filter.outputs.run == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - name: Login to Amazon ECR
+        if: steps.filter.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
+          echo "${ACCOUNT}.dkr.ecr.ap-south-1.amazonaws.com" > "$RUNNER_TEMP/ecr-registry"
+          aws ecr get-login-password --region ap-south-1 \
+            | docker login --username AWS --password-stdin "$(cat "$RUNNER_TEMP/ecr-registry")"
+
+      - name: Deploy service
+        if: steps.filter.outputs.run == 'true'
+        env:
+          AWS_REGION: ap-south-1
+          CLUSTER: easyeats-prod
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/deploy-service.sh
+          export ECR_REGISTRY="$(cat "$RUNNER_TEMP/ecr-registry")/easyeats-prod"
+          scripts/deploy-service.sh "${{ matrix.service }}"

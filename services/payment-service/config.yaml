@@ -1,0 +1,48 @@
+service:
+  name: payment-service
+  port: 3004
+
+logLevel: info
+
+database:
+  url: ${PAYMENT_DATABASE_URL}
+
+auth:
+  jwksUrl: ${AUTH_JWKS_URL}
+  issuer: ${AUTH_ISSUER}
+  audience: ${AUTH_AUDIENCE}
+
+sns:
+  region: ap-south-1
+  accountId: '000000000000'
+  endpoint: http://localhost:4566
+
+sqs:
+  region: ap-south-1
+  endpoint: http://localhost:4566
+  orderEventsQueueUrl: http://localhost:4566/000000000000/payment-order-events
+
+checkout:
+  successUrl: http://localhost:3000/checkout/success?session_id={CHECKOUT_SESSION_ID}
+  cancelUrl: http://localhost:3000/checkout/cancel
+
+providers:
+  activeProviders:
+    - STRIPE
+  stripe:
+    secretKey: ${STRIPE_SECRET_KEY}
+    webhookSecret: ${STRIPE_WEBHOOK_SECRET}
+  # To enable Razorpay, add RAZORPAY to activeProviders and:
+  # razorpay:
+  #   keyId: ${RAZORPAY_KEY_ID}
+  #   keySecret: ${RAZORPAY_KEY_SECRET}
+  #   webhookSecret: ${RAZORPAY_WEBHOOK_SECRET}
+
+tracing:
+  otlpEndpoint: http://localhost:4318
+
+outbox:
+  batchSize: 50
+  leaseSeconds: 30
+  maxAttempts: 10
+  idleMs: 1000

@@ -1,0 +1,19 @@
+# Production/ECS config: SES transport; secrets via ${ENV} interpolation.
+service:
+  name: notification-service
+  port: 3005
+
+logLevel: info
+
+database:
+  url: ${NOTIFICATION_DATABASE_URL}
+
+sqs:
+  region: ${AWS_REGION}
+  queueUrl: ${NOTIFICATION_EVENTS_QUEUE_URL}
+
+email:
+  from: ${EMAIL_FROM}
+  transport: ses
+  ses:
+    region: ${AWS_REGION}

@@ -1,0 +1,14 @@
+version: v2
+plugins:
+  # Message types (protobuf-es v2).
+  - local: protoc-gen-es
+    out: src/gen
+    opt:
+      - target=ts
+      - import_extension=none
+  # ConnectRPC service descriptors for Connect-Node servers and clients.
+  - local: protoc-gen-connect-es
+    out: src/gen
+    opt:
+      - target=ts
+      - import_extension=none

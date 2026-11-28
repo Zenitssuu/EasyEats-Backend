@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package easyeats.restaurant.v1;
+
+// Synchronous, read-mostly contract used by order-service on the checkout path.
+// The restaurant owns prices, availability and delivery fees, so it is the only service that can quote a cart.
+service CatalogService {
+  // QuoteCart validates a cart against the restaurant's current menu and returns authoritative totals.
+  // Failures surface as ConnectRPC status codes (NOT_FOUND, FAILED_PRECONDITION, INVALID_ARGUMENT).
+  rpc QuoteCart(QuoteCartRequest) returns (QuoteCartResponse);
+}
+
+message QuoteCartRequest {
+  string restaurant_id = 1;
+  repeated CartLine lines = 2;
+  // Delivery coordinates decide the distance-based fee and the service-radius check.
+  double delivery_latitude = 3;
+  double delivery_longitude = 4;
+}
+
+message CartLine {
+  string menu_item_id = 1;
+  uint32 quantity = 2;
+  // Variant option ids, e.g. "size:large". Priced server-side; never trusted for amounts.
+  repeated string variant_option_ids = 3;
+}
+
+message QuoteCartResponse {
+  string restaurant_id = 1;
+  // Restaurant owner id, denormalized onto the order for owner-scoped authorization.
+  string owner_id = 2;
+  string restaurant_name = 3;
+  string restaurant_phone = 4;
+  repeated QuotedLine lines = 5;
+  int64 subtotal_paise = 6;
+  int64 delivery_fee_paise = 7;
+  int64 tax_paise = 8;
+  int64 total_paise = 9;
+  uint32 estimated_delivery_minutes = 10;
+}
+
+message QuotedLine {
+  string menu_item_id = 1;
+  string name = 2;
+  int64 unit_price_paise = 3;
+  uint32 quantity = 4;
+  int64 line_total_paise = 5;
+  repeated string variant_option_ids = 6;
+}

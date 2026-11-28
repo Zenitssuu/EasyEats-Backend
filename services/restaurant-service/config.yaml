@@ -1,0 +1,36 @@
+service:
+  name: restaurant-service
+  port: 3002
+
+grpc:
+  port: 50052
+
+logLevel: info
+
+database:
+  url: ${RESTAURANT_DATABASE_URL}
+
+redis:
+  url: ${RESTAURANT_REDIS_URL}
+
+auth:
+  jwksUrl: ${AUTH_JWKS_URL}
+  issuer: ${AUTH_ISSUER}
+  audience: ${AUTH_AUDIENCE}
+
+s3:
+  region: ap-south-1
+  bucket: easyeats-media-local
+  endpoint: http://localhost:4566
+  publicBaseUrl: http://localhost:4566/easyeats-media-local
+
+pricing:
+  taxBps: 500
+  avgSpeedKmh: 25
+
+cache:
+  menuTtlSeconds: 300
+  searchTtlSeconds: 60
+
+tracing:
+  otlpEndpoint: http://localhost:4318

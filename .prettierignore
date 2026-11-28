@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+legacy-monolith
+bun.lock
+**/gen
+infra/terraform/**/.terraform

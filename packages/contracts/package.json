@@ -1,0 +1,22 @@
+{
+  "name": "@easyeats/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cross-service contracts: ConnectRPC protobuf definitions (generated stubs) and versioned Zod event schemas",
+  "exports": {
+    "./events": "./src/events/index.ts",
+    "./restaurant/v1": "./src/gen/restaurant/v1/catalog_pb.ts",
+    "./restaurant/v1/connect": "./src/gen/restaurant/v1/catalog_connect.ts"
+  },
+  "scripts": {
+    "gen": "bunx --bun buf generate",
+    "gen:check": "bun run gen && git diff --exit-code -- src/gen",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.3.0",
+    "zod": "^4.6.7"
+  }
+}
